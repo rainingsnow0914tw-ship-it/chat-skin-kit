@@ -1,110 +1,112 @@
-# chat-skin-kit — AI チャットに「顔」と「衣装」を
+**English** | [日本語](README.ja.md) | [繁體中文](README.zh-TW.md)
 
-![Wardrobe Room（衣装部屋）：25 組のペア衣装と Q 版衣装を一覧・試着できるページ](docs/wardrobe-room.png)
+# chat-skin-kit — give your AI chat a "face" and "outfits"
+
+![Wardrobe Room: a page for browsing and trying on 25 paired outfits and the chibi outfits](docs/wardrobe-room.png)
 
 <p align="center">
-<img src="docs/q-pair.gif" alt="Q 版の Abao と Chloe：まばたき・口パク・毎日の衣装" width="380">
-<img src="docs/fine-duo.gif" alt="精緻版の Clair と Chloe：まばたきと表情、衣装の入れ替わり" width="380">
-<img src="docs/abao-moods.gif" alt="Abao の表情 4 種（うれしい・考え中・からかい・心配）" width="190">
+<img src="docs/q-pair.gif" alt="Chibi Abao and Chloe: blinking, mouth movement, daily outfits" width="380">
+<img src="docs/fine-duo.gif" alt="Detailed Clair and Chloe: blinking, expressions, outfit changes" width="380">
+<img src="docs/abao-moods.gif" alt="Abao's 4 moods (happy, thinking, teasing, concerned)" width="190">
 </p>
 
-> 動く GIF は `python tools/make_gifs.py` で、自分の衣装からも作れます。
+> You can make these animated GIFs from your own outfits too, with `python tools/make_gifs.py`.
 
-AI とのチャット画面を、LINE のような「左右に分かれた会話」にして、**まばたきするアバター・名札・毎日替わる衣装・表情**をつけるキットです。
-Claude デスクトップアプリ用プラグインと、Codex デスクトップアプリ用スキンの 2 つが入っていて、衣装データ（`wardrobe-room/`）とプロンプト（`prompts/`）は共通です。
+This kit turns an AI chat screen into a LINE-style "left/right conversation" and adds **blinking avatars, name tags, outfits that change every day, and mood faces**.
+It contains two parts, a plugin for the Claude desktop app and a skin for the Codex desktop app, which share the same outfit data (`wardrobe-room/`) and prompts (`prompts/`).
 
-中身はある家族（人間の Chloe と AI の Abao・Clair）が実際に毎日使っているもので、その絵がそのまま「例」として入っています。**`config` を書き換えて、絵を差し替えれば自分用になります。**
+Everything here is what one family (Chloe the human, and Abao and Clair the AIs) actually uses every day, and their pictures are included as-is as the "example". **Rewrite the `config` and swap the pictures to make it your own.**
 
-| | **Claude デスクトップアプリ**（`claude/`） | **Codex デスクトップアプリ**（`codex/`） |
+| | **Claude desktop app** (`claude/`) | **Codex desktop app** (`codex/`) |
 |---|---|---|
-| 仕組み | 公式のプラグイン（mod）API | 非公式：ローカルのデバッグポート（CDP）から CSS を注入 |
-| 左右に分かれた会話・吹き出しの色 | ✅ | ✅ |
-| まばたきする丸いアバター＋名札 | ✅（88 px） | ✅（76 px） |
-| 毎日替わる衣装・季節限定衣装 | ✅ | ✅ |
-| 表情 | ✅ 返信内容のキーワード、または AI が `<!--face:happy-->` で自分で選ぶ | ✅ `node inject.mjs --mood happy` で切り替え |
-| 話し始めに口がパクッと動く | ✅（Q 版の「口あけ」コマ） | — |
-| 使用量の金色懐中時計 | ✅（Claude 自身が送る使用量だけを表示） | —（公開版には入れていません） |
-| 効果音 | ✅（🔊 ボタンが出るアプリ版のみ） | — |
-| アバターにマウスを乗せると今日の衣装の説明 | — | ✅ |
-| ターミナル版 | 色と左右配置のみ（絵の代わりに絵文字） | — |
-| 入れ方 | `claude plugin marketplace add` → `install`（下記） | `launch-codex-skinned.ps1` で起動（Windows・下記） |
-| アプリ更新で壊れる可能性 | 低（公式 API） | **あり**（画面の内部構造が変わると効かなくなる） |
+| How it works | Official plugin (mod) API | Unofficial: injects CSS through a local debugging port (CDP) |
+| Left/right conversation, bubble colors | ✅ | ✅ |
+| Blinking round avatar + name tag | ✅ (88 px) | ✅ (76 px) |
+| Daily outfits, seasonal limited outfits | ✅ | ✅ |
+| Moods | ✅ Keywords in the reply, or the AI picks one itself with `<!--face:happy-->` | ✅ Switch with `node inject.mjs --mood happy` |
+| Mouth pops open when it starts talking | ✅ (the chibi "mouth open" frame) | — |
+| Golden pocket watch for usage | ✅ (shows only the usage Claude itself reports) | — (not included in the public version) |
+| Sound effects | ✅ (only on app versions that show a 🔊 button) | — |
+| Hover over the avatar to see today's outfit description | — | ✅ |
+| Terminal version | Colors and left/right layout only (emoji instead of pictures) | — |
+| How to install | `claude plugin marketplace add` → `install` (below) | Launch with `launch-codex-skinned.ps1` (Windows, below) |
+| Chance of breaking on app updates | Low (official API) | **Yes** (stops working if the screen's internal structure changes) |
 
-![Claude デスクトップアプリでの見た目：右に Chloe の青い吹き出しとアバター、左に Abao のアバターと名札](docs/screenshot.png)
+![How it looks in the Claude desktop app: Chloe's blue bubble and avatar on the right, Abao's avatar and name tag on the left](docs/screenshot.png)
 
-![表情と衣装は会話にあわせて変わります（左：考え中の Abao、右：パジャマの Chloe）](docs/screenshot-moods.webp)
+![Moods and outfits change with the conversation (left: Abao thinking, right: Chloe in pajamas)](docs/screenshot-moods.webp)
 
 ---
 
-## 中身
+## Contents
 
 ```
 chat-skin-kit/
-├── .claude-plugin/marketplace.json   ← Claude 用ローカル「マーケットプレイス」
-├── claude/                           ← Claude デスクトップアプリ用プラグイン
-│   ├── hooks/config.ts               ← ★ 名前・色・タイムゾーン・表情キーワードはここだけ
-│   ├── hooks/register.tsx            ← 本体
-│   ├── hooks/avatar-ai.ts / avatar-user.ts  ← 絵（tools/ で自動生成）
-│   ├── hooks/gauge.ts / sound.ts     ← 懐中時計・効果音
-│   └── hooks/register.test.ts        ← テスト 21 件
-├── codex/                            ← Codex デスクトップアプリ用スキン（Windows）
-│   ├── config.json                   ← ★ 名前・色・ポート・使う衣装コレクション
+├── .claude-plugin/marketplace.json   ← local "marketplace" for Claude
+├── claude/                           ← plugin for the Claude desktop app
+│   ├── hooks/config.ts               ← ★ names, colors, time zone, mood keywords: only here
+│   ├── hooks/register.tsx            ← main code
+│   ├── hooks/avatar-ai.ts / avatar-user.ts  ← pictures (generated by tools/)
+│   ├── hooks/gauge.ts / sound.ts     ← pocket watch, sound effects
+│   └── hooks/register.test.ts        ← 21 tests
+├── codex/                            ← skin for the Codex desktop app (Windows)
+│   ├── config.json                   ← ★ names, colors, port, which outfit collection to use
 │   ├── skin.css / wardrobe.mjs / inject.mjs / outfit-story.js
-│   ├── launch-codex-skinned.ps1      ← デバッグポート付きで Codex を起動
-│   └── test-wardrobe.mjs             ← オフラインテスト 4 件
-├── wardrobe-room/                    ← 衣装部屋（ダブルクリックで開くページ）＋全部の絵
+│   ├── launch-codex-skinned.ps1      ← launches Codex with a debugging port
+│   └── test-wardrobe.mjs             ← 4 offline tests
+├── wardrobe-room/                    ← Wardrobe Room (a page you open by double-clicking) + all pictures
 │   ├── index.html
-│   ├── catalog.js                    ← ★ 衣装の一覧（ここに 1 行足せば衣装が増える）
+│   ├── catalog.js                    ← ★ list of outfits (add one line here to add an outfit)
 │   ├── fine/  q/abao/  q/chloe/  moods/  booth/
-├── prompts/                          ← 画像生成プロンプトの骨組み（英語・日本語）
+├── prompts/                          ← image-generation prompt skeletons (English, Japanese)
 │   ├── q-chibi.md  fine-4x2.md  photo-booth.md  add-an-outfit.md
-├── tools/build_claude_avatars.py     ← catalog.js → Claude プラグイン用の絵を生成
-├── examples/                         ← 生成 AI が出した元画像（形式の参考）
+├── tools/build_claude_avatars.py     ← catalog.js → generates pictures for the Claude plugin
+├── examples/                         ← original images from the image generator (format reference)
 └── docs/
 ```
 
-## 衣装部屋（wardrobe-room）
+## Wardrobe Room (wardrobe-room)
 
-`wardrobe-room/index.html` をダブルクリックするだけで開きます。
+Just double-click `wardrobe-room/index.html` to open it.
 
-- コレクション別タブ：全部／Clair & Chloe 精細版（25 組）／Abao Q 版（10）／Chloe Q 版（14）
-- 検索・種類（日替わり／期間限定／候補）で絞り込み
-- **試着ミラー**：2 人の衣装と表情を自由に組み合わせ
-- **プリクラ**：3 人の写真にひとことと日付を入れて PNG 保存
-  - ファイルとして開いた場合、ブラウザの制限で保存だけできません。`chat-skin-kit` フォルダで `python -m http.server` を実行し、`http://localhost:8000/wardrobe-room/` を開いてください。
+- Tabs by collection: All / Clair & Chloe detailed (25 pairs) / Abao chibi (10) / Chloe chibi (14)
+- Search and filter by type (daily / limited-time / candidate)
+- **Fitting mirror**: freely mix and match the two characters' outfits and moods
+- **Photo booth**: add a short message and the date to a photo of the three, and save it as PNG
+  - When opened as a file, browser restrictions block only the saving. Run `python -m http.server` in the `chat-skin-kit` folder and open `http://localhost:8000/wardrobe-room/`.
 
 ---
 
-## Claude デスクトップアプリに入れる
+## Install in the Claude desktop app
 
-必要なもの：Claude デスクトップアプリ（Claude Code が使えるもの）。
+You need: the Claude desktop app (one that can use Claude Code).
 
 ```text
-claude plugin marketplace add <chat-skin-kit フォルダのパス>
+claude plugin marketplace add <path to the chat-skin-kit folder>
 claude plugin install chat-skin-kit@chat-skin-kit
 ```
 
-- 新しいチャットから反映されます。開いているチャットに反映するには、チャット欄に **`/reload-plugins` とキーボードで入力**して送信します（音声入力だと `/` が消えることがあります）。「re-read from its folder」と出れば反映済み。
-- **再読み込みしていない画面のスクショは古い見た目のまま**です。失敗と間違えないでください。
-- フォルダから直接読み込むので、`config.ts` を変えたら `/reload-plugins` だけで反映されます（再インストール不要）。
-- 外す：`claude plugin disable chat-skin-kit@chat-skin-kit`（または `uninstall`）。
-- GitHub に置いた場合は `claude plugin marketplace add <ユーザー名>/<リポジトリ名>` でも追加できます。
+- It takes effect in new chats. To apply it to an open chat, **type `/reload-plugins` on the keyboard** in the chat box and send it (with voice input the `/` sometimes disappears). If you see "re-read from its folder", it has been applied.
+- **A screenshot of a screen that hasn't been reloaded still shows the old look.** Don't mistake it for a failure.
+- It loads directly from the folder, so after changing `config.ts`, `/reload-plugins` alone applies it (no reinstall needed).
+- To remove: `claude plugin disable chat-skin-kit@chat-skin-kit` (or `uninstall`).
+- If you put it on GitHub, you can also add it with `claude plugin marketplace add <username>/<repository name>`.
 
-> `claude` コマンドについて：PATH にある単体版 CLI がアプリより古いと、新しい API（効果音の `sound` など）を知らずに `plugin validate` が誤ったエラーを出すことがあります。そのときはアプリ同梱の `claude.exe`（Windows：`%APPDATA%\Claude\claude-code\<バージョン>\<ハッシュ>\claude.exe`）を使ってください。
+> About the `claude` command: if the standalone CLI on your PATH is older than the app, it may not know newer APIs (such as `sound` for sound effects) and `plugin validate` may report false errors. In that case, use the `claude.exe` bundled with the app (Windows: `%APPDATA%\Claude\claude-code\<version>\<hash>\claude.exe`).
 
-### 自分用にする
+### Make it your own
 
-1. **名前・色**：`claude/hooks/config.ts` を編集（`user` があなた、`ai` が AI）。吹き出しの文字色と背景色はコントラスト 4.5:1 以上がおすすめ。
-2. **タイムゾーン**：`utcOffsetHours`（東京は `9`）。日付が変わる時刻と懐中時計の表示に使います。
-3. **言語**：懐中時計の文言は `locale: 'ja'`／`'en'`／`'zh-TW'`。
-4. **絵**：`prompts/` のプロンプトで絵を作り、`wardrobe-room/` に置いて `catalog.js` に登録（手順は [`prompts/add-an-outfit.md`](prompts/add-an-outfit.md)）。どのコレクションを AI／あなたに使うかは `catalog.js` の `"plugin"` 欄：
+1. **Names, colors**: edit `claude/hooks/config.ts` (`user` is you, `ai` is the AI). A contrast of at least 4.5:1 between the bubble text color and background color is recommended.
+2. **Time zone**: `utcOffsetHours` (Tokyo is `9`). Used for when the day changes and for the pocket watch display.
+3. **Language**: the pocket watch text is `locale: 'ja'` / `'en'` / `'zh-TW'`.
+4. **Pictures**: make pictures with the prompts in `prompts/`, put them in `wardrobe-room/` and register them in `catalog.js` (steps in [`prompts/add-an-outfit.md`](prompts/add-an-outfit.md)). Which collection is used for the AI / for you is set in the `"plugin"` field of `catalog.js`:
 
    ```json
    "plugin": { "ai": {"collection": "q-abao"}, "user": {"collection": "q-chloe"}, "aiMoods": "abao-diary" }
    ```
 
-   4×2 のペアシートを使うなら `{"collection": "fine-duo", "row": 0}`（上の行）／`"row": 1`（下の行）。
-5. 絵を変えたら：
+   To use a 4×2 pair sheet, use `{"collection": "fine-duo", "row": 0}` (top row) / `"row": 1` (bottom row).
+5. After changing pictures:
 
    ```text
    pip install pillow
@@ -112,79 +114,70 @@ claude plugin install chat-skin-kit@chat-skin-kit
    claude plugin test claude
    ```
 
-   そのあと `/reload-plugins`。1 ファイル 1 MiB の制限を超えそうなら画質を自動で下げます。
+   Then `/reload-plugins`. If a file looks likely to exceed the 1 MiB per-file limit, image quality is lowered automatically.
 
-### 表情
+### Moods
 
-返信の内容からキーワードで選びます（`config.ts` の `moodKeywords`、順番は care → tease → happy → think、どれもなければ今日の衣装の通常顔）。
-AI 自身に選ばせたいときは、返信の**一番最初**に `<!--face:care-->`（`neutral`／`happy`／`think`／`tease`／`care`）と書くよう AI に頼んでください。この印は表示前に消えます。
+The mood is picked by keywords in the reply (`moodKeywords` in `config.ts`, in the order care → tease → happy → think; if none match, today's outfit's normal face).
+If you want the AI to choose by itself, ask the AI to write `<!--face:care-->` (`neutral` / `happy` / `think` / `tease` / `care`) at the **very start** of its reply. This marker is removed before display.
 
-### 確認済みの注意点
+### Verified caveats
 
-- **`Svg` の `isInteractive` は使わないでください。** 有効にすると data: 画像が表示されず、アバターが空の丸になりました。このキットは通常の画像モードで、まばたき（SVG アニメーション）も動くことを確認しています。
-- デスクトップアプリから送ったメッセージの送信元は `composer` とは限りません（`human`／`sdk` など）。そのため「あなた以外」（バックグラウンド通知、別のチャットから届いたものなど）を `notUserOrigins` に列挙する方式にしています。
-- `Box` の `gap`／`padding` は数値だけ。`'sm'` などを書くとその部分が丸ごと元の見た目に戻ります（テストで検出できます）。
-- **効果音**：設定は受け付けられても、私たちのアプリ版ではチャットのタイトルバーに 🔊 ボタンが出ず、音は鳴りませんでした（理由は未確認）。ボタンが出る版ではそれを押すと鳴ります。不要なら `sound.enabled: false`。
-- ターミナル版：アバターの絵は出さず、絵文字（`emoji`）を表示します。
+- **Don't use `isInteractive` on `Svg`.** When enabled, data: images were not displayed and the avatar became an empty circle. This kit uses the normal image mode, and we have confirmed that blinking (SVG animation) also works.
+- The origin of a message sent from the desktop app is not always `composer` (it can be `human` / `sdk` etc.). So the kit lists everything that is "not you" (background notifications, messages arriving from another chat, etc.) in `notUserOrigins`.
+- `gap` / `padding` on `Box` accept numbers only. Writing something like `'sm'` makes that whole part revert to the original look (the tests can catch this).
+- **Sound effects**: even though the setting is accepted, in our app version no 🔊 button appeared in the chat title bar and no sound played (reason not confirmed). On versions where the button appears, pressing it plays sound. If you don't need it, `sound.enabled: false`.
+- Terminal version: avatar pictures are not shown; an emoji (`emoji`) is shown instead.
 
 ---
 
-## Codex デスクトップアプリに入れる（Windows・非公式）
+## Install in the Codex desktop app (Windows, unofficial)
 
-> ⚠️ **これは公式の方法ではありません。** Codex アプリを Chromium のリモートデバッグポート付きで起動し、そのポート（127.0.0.1 のみ）から CSS を差し込みます。アプリの更新で画面の内部構造が変わると効かなくなります。また、ポートが開いている間は**同じ PC 上の他のプログラムも Codex の画面を操作できる**状態になります。気になる場合は使わないでください。
+> ⚠️ **This is not an official method.** It launches the Codex app with a Chromium remote-debugging port and injects CSS through that port (127.0.0.1 only). It will stop working if an app update changes the screen's internal structure. Also, while the port is open, **other programs on the same PC can also control the Codex window**. If that concerns you, don't use it.
 
-必要なもの：Windows、Microsoft Store 版 Codex（パッケージ名 `OpenAI.Codex`）、Node.js 22 以上（組み込みの `fetch`／`WebSocket` を使います）。
+You need: Windows, the Microsoft Store version of Codex (package name `OpenAI.Codex`), Node.js 22 or later (uses the built-in `fetch` / `WebSocket`).
 
-1. `codex/config.json` で名前・色・`collection`（既定は `fine-duo`）・`row`（0 = 上の行、1 = 下の行）を設定。
-2. **Codex を閉じてから**起動スクリプトを実行：
+1. In `codex/config.json`, set names, colors, `collection` (default `fine-duo`) and `row` (0 = top row, 1 = bottom row).
+2. **Close Codex first**, then run the launch script:
 
    ```text
    powershell -ExecutionPolicy Bypass -File codex\launch-codex-skinned.ps1
    ```
 
-   Codex がデバッグポート付きで起動し、5 秒ごとに見た目を確認・補修する watcher が裏で動きます（Codex を閉じると約 1 分で終了）。
-   - すでに普通に起動している Codex には後からポートを付けられません。スクリプトは閉じずに止まります（`-Restart` を付けると強制終了して起動し直します。未保存の作業は失われます）。
-   - **タスクバーやスタートメニューから普通に起動するとスキンは付きません。** 毎回このスクリプトから起動してください（ショートカットを作ると便利です）。アプリの自動更新後に普通の起動に戻ってスキンが消えたこともあります。
-3. 表情を変える（ファイルだけ書き換え、watcher が 5 秒以内に反映）：
+   Codex starts with a debugging port, and a watcher runs in the background that checks and repairs the look every 5 seconds (it exits about 1 minute after Codex closes).
+   - A port can't be added later to a Codex that is already running normally. The script stops without closing it (with `-Restart` it force-closes and relaunches Codex; unsaved work will be lost).
+   - **Launching normally from the taskbar or Start menu gives no skin.** Always launch from this script (making a shortcut is handy). There was also a case where, after an automatic app update, it went back to a normal launch and the skin disappeared.
+3. Change the mood (only a file is rewritten; the watcher applies it within 5 seconds):
 
    ```text
    node codex\inject.mjs --mood happy --gesture nod
    ```
 
-   `neutral`／`happy`／`thinking`／`concerned`、ジェスチャーは `none`／`nod`／`tilt`。あなた側は `--user-mood`。
-4. 状態確認：`node codex\inject.mjs --status`（読み取りのみ）。注入される CSS を見るだけなら `--print-css`（通信なし）。
-5. やめる：watcher を止めて Codex を普通に起動し直せば元通りです（アプリ本体や会話データには触れません）。
+   `neutral` / `happy` / `thinking` / `concerned`; gestures are `none` / `nod` / `tilt`. For your side, `--user-mood`.
+4. Check status: `node codex\inject.mjs --status` (read-only). To just see the CSS that would be injected, `--print-css` (no connection).
+5. To stop: stop the watcher and relaunch Codex normally, and everything is back as before (it doesn't touch the app itself or your conversation data).
 
-確認済みのこと：
-- メッセージの要素は `[data-user-message-bubble="true"]`（あなた）と `[data-conversation-role="assistant"]`（AI）。2026 年 11 月の Windows 版で確認。変わったら `codex/skin.css` のセレクタを直します。
-- 大きな data: 画像を CSS カスタムプロパティに入れると背景色しか出ませんでした。そのため衣装の絵は親要素の `background-image` に置き、`::before` が `inherit` で受け取る形にしています。
-- まばたきは「通常の顔 → 閉じ目のコマ」だけ。笑顔などから閉じ目に切り替えると頭の位置がずれて見えるので、表情中はまばたきしません。
+What we have verified:
+- The message elements are `[data-user-message-bubble="true"]` (you) and `[data-conversation-role="assistant"]` (AI). Confirmed on the Windows version as of November 2026. If they change, fix the selectors in `codex/skin.css`.
+- Putting large data: images into CSS custom properties showed only the background color. So the outfit picture is placed as the parent element's `background-image`, and `::before` receives it via `inherit`.
+- Blinking is only "normal face → eyes-closed frame". Switching from a smile or another mood to the eyes-closed frame makes the head position look shifted, so there is no blinking while a mood is shown.
 
-この公開版の Codex スクリプトは、私たちが毎日使っている版から個人用の設定を外して整理し直したものです。**オフラインテストとダミー画面での表示確認までは済んでいますが、整理後の版を実際の Codex 画面に注入する確認はまだしていません。**
-
----
-
-## 自分の絵を作る
-
-[`prompts/`](prompts/) に英語・日本語のプロンプトの骨組みと、私たちの実例・よくある失敗をまとめています。
-
-- [`q-chibi.md`](prompts/q-chibi.md) — Q 版（ちびキャラ）：衣装ごとに「通常／口あけ／閉じ目」の 3 コマ、表情シート 4×2
-- [`fine-4x2.md`](prompts/fine-4x2.md) — 精細版ペアシート：2:1、4 列×2 行、上が AI・下があなた、列は通常／笑顔／考え中／閉じ目
-- [`photo-booth.md`](prompts/photo-booth.md) — 3 人のプリクラ
-- [`add-an-outfit.md`](prompts/add-an-outfit.md) — 生成 → フォルダに置く → `catalog.js` に 1 件追加 → 衣装部屋に表示
-
-いちばん大事なルール：**閉じ目（と口あけ）のコマは、通常のコマと頭の位置・角度・髪・構図を完全に同じに。** ずれているとまばたきのたびに顔がピクッと動きます。
+The Codex scripts in this public version are a reorganized version of the one we use every day, with personal settings removed. **Offline tests and a display check on a mock page are done, but injecting the reorganized version into a real Codex window has not yet been checked.**
 
 ---
 
-## English (short)
+## Make your own pictures
 
-**chat-skin-kit** gives AI chats a face: a LINE-style left/right layout with **blinking round avatars, name tags, a daily outfit rotation with seasonal looks, and mood faces**, for two apps that share one wardrobe (`wardrobe-room/`) and one set of prompts (`prompts/`). The bundled pictures are a real family's (Chloe the human, Abao and Clair the AIs) and serve as the example — change the config and swap the pictures to make it yours.
+[`prompts/`](prompts/) collects prompt skeletons in English and Japanese, along with our real examples and common failures.
 
-- **Claude desktop app** (`claude/`, official plugin API): `claude plugin marketplace add <path to this folder>` then `claude plugin install chat-skin-kit@chat-skin-kit`; in an open chat **type** `/reload-plugins`. Edit `claude/hooks/config.ts` (names, colors, `utcOffsetHours`, `locale`, mood keywords). New pictures: add them to `wardrobe-room/catalog.js`, run `python tools/build_claude_avatars.py`, then `claude plugin test claude`. Includes a golden usage pocket watch (only the numbers Claude itself reports) and optional UI sounds (only on app versions that show the 🔊 button). Don't use `Svg isInteractive` — it blocks data: images.
-- **Codex desktop app** (`codex/`, Windows, **unofficial**): starts Codex with a localhost-only remote-debugging port and injects CSS (`launch-codex-skinned.ps1`, Node 22+). App updates can break it, and while the port is open other local programs can drive the Codex window. Moods: `node codex/inject.mjs --mood happy`. The cleaned-up public scripts pass offline tests and a mock-page check but have not yet been injected into a live Codex window.
-- **Wardrobe room**: double-click `wardrobe-room/index.html` — browse 49 looks, a fitting mirror and a photo booth.
-- **Make your own art**: `prompts/` (English + Japanese skeletons, our real specs, common failures). Key rule: the eyes-closed (and talking) frame must line up exactly with the neutral frame.
+- [`q-chibi.md`](prompts/q-chibi.md) — chibi characters: 3 frames per outfit ("normal / mouth open / eyes closed"), a 4×2 mood sheet
+- [`fine-4x2.md`](prompts/fine-4x2.md) — detailed pair sheet: 2:1, 4 columns × 2 rows, AI on top and you on the bottom, columns are normal / smile / thinking / eyes closed
+- [`photo-booth.md`](prompts/photo-booth.md) — photo booth picture of the three
+- [`add-an-outfit.md`](prompts/add-an-outfit.md) — generate → put in a folder → add one entry to `catalog.js` → shows up in the Wardrobe Room
+
+The most important rule: **the eyes-closed (and mouth-open) frames must have exactly the same head position, angle, hair and composition as the normal frame.** If they are off, the face twitches every time it blinks.
+
+---
 
 ## License
 
