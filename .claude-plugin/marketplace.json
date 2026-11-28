@@ -1,0 +1,14 @@
+{
+  "name": "chat-skin-kit",
+  "owner": {
+    "name": "Chloe & Abao"
+  },
+  "plugins": [
+    {
+      "name": "chat-skin-kit",
+      "source": "./claude",
+      "description": "Chat skin for the Claude desktop app (avatars, name tags, daily wardrobe, usage pocket watch)."
+    }
+  ],
+  "description": "Local marketplace for chat-skin-kit, a chat skin for the Claude desktop app."
+}

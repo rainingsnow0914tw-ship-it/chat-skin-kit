@@ -1,0 +1,11 @@
+{
+  "_readme": "chat-skin-kit for the Codex desktop app. Edit this file + the wardrobe catalog. See README.md (Codex section).",
+  "debugPort": 9333,
+  "catalog": "../wardrobe-room/catalog.js",
+  "collection": "fine-duo",
+  "utcOffsetHours": 8,
+  "ai":   { "row": 0, "label": "Clair ✦",  "ring": "#D98D3F", "text": "#F5C27A", "accent": "#FFB347", "blinkSeconds": 6.1 },
+  "user": { "row": 1, "label": "Chloe 🎀", "ring": "#EC407A", "text": "#FFFFFF", "accent": "#FFE4EC", "blinkSeconds": 6.7 },
+  "avatarSize": 76,
+  "outfitStory": true
+}

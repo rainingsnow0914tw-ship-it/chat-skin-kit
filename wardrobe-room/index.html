@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wardrobe Room</title>
+<style>
+:root{--bg:#1b1518;--card:#2a2024;--line:#57414a;--ink:#f2e6dc;--sub:#c6b3a6;--gold:#e7c998;--link:#a9cbbb;--chip:#3a2c31}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1180px;padding:clamp(16px,4vw,48px);background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Hiragino Sans","Yu Gothic UI","Microsoft JhengHei",sans-serif}
+h1{margin:0;color:var(--gold);font-size:clamp(24px,4vw,34px)}
+h2{color:var(--gold);font-size:18px;margin:28px 0 12px}
+h3{margin:4px 0 8px;font-size:16px}
+a{color:var(--link)}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line)}
+header p{margin:4px 0 0;color:var(--sub)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit}
+button{background:var(--chip);border:1px solid #866b64;color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer;font:inherit}
+button[aria-pressed=true],.primary{background:var(--gold);color:#261d17;font-weight:600;border-color:var(--gold)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.set{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.set[hidden]{display:none}
+.tag{font-size:11px;color:var(--link)}
+.pair{display:flex;justify-content:space-evenly;gap:12px;margin:10px 0}
+.caption{text-align:center;font-size:12px;color:var(--sub);margin-top:6px}
+.story{font-size:13px;color:var(--sub);margin:6px 0 0}
+.portrait{width:94px;height:94px;border-radius:50%;background-size:400% 200%;background-repeat:no-repeat;box-shadow:0 0 0 3px var(--rim,#d98d3f);background-position:0% var(--y,0%);animation:blink 7s steps(1) infinite;animation-delay:var(--delay,0s)}
+@keyframes blink{0%,96%,100%{background-position:0% var(--y,0%)}97%,99%{background-position:100% var(--y,0%)}}
+.qphoto{width:100%;aspect-ratio:1;border-radius:14px;background-size:300% 100%;background-repeat:no-repeat;background-position:0% 0%}
+.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mood{aspect-ratio:1;border-radius:50%;background-size:400% 200%;background-repeat:no-repeat}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+dialog{width:min(760px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid #866b64;border-radius:18px;padding:clamp(14px,3vw,24px)}
+dialog::backdrop{background:#000a}
+.mirrors{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.mirror-photo{width:min(100%,260px);aspect-ratio:1;border-radius:50%;margin:8px auto;box-shadow:0 0 0 4px var(--rim,#d98d3f);background-repeat:no-repeat}
+canvas{max-width:100%;border-radius:12px;display:block;margin:12px auto}
+.note{color:var(--sub);font-size:13px}
+.empty{color:var(--sub)}
+@media(prefers-reduced-motion:reduce){.portrait{animation:none}}
+@media(max-width:520px){.mirrors{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Wardrobe Room · 衣装部屋</h1>
+    <p id="inventory"></p>
+  </div>
+  <div class="controls">
+    <label>Search <input id="search" type="search" placeholder="衣装・色・行事"></label>
+    <label>Type <select id="kind"><option value="">All</option><option value="daily">Daily</option><option value="seasonal">Seasonal</option><option value="candidate">Candidate</option></select></label>
+  </div>
+</header>
+
+<div class="row" style="margin-top:16px">
+  <button class="primary" data-open="mirror">Fitting mirror · 試着ミラー</button>
+  <button class="primary" data-open="booth">Photo booth · プリクラ</button>
+</div>
+
+<nav id="collections" aria-label="Collections"></nav>
+<div id="sections"></div>
+<p id="empty" class="empty" hidden>No outfit matches.</p>
+
+<section id="moods-section" hidden>
+  <h2 id="moods-title"></h2>
+  <div class="set"><div id="moods" class="moods"></div><p class="note">Top: eyes open · bottom: eyes closed (each closed face lines up with the one above).</p></div>
+</section>
+
+<dialog id="studio" aria-labelledby="studio-title">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <h2 id="studio-title" style="margin:0"></h2>
+    <button id="studio-close">Close</button>
+  </div>
+  <div id="mirror-panel">
+    <label>Pair <select id="duo"></select></label>
+    <div class="mirrors">
+      <section><h3 id="left-name"></h3><div id="left-photo" class="mirror-photo" role="img"></div><label>Outfit <select id="left-look"></select></label></section>
+      <section><h3 id="right-name"></h3><div id="right-photo" class="mirror-photo" role="img"></div><label>Outfit <select id="right-look"></select></label></section>
+    </div>
+    <label>Face <select id="pose"></select></label>
+  </div>
+  <div id="booth-panel">
+    <canvas id="strip"></canvas>
+    <div class="row">
+      <label>Caption <input id="strip-note" value="" placeholder="ひとこと / a few words"></label>
+      <label>Date <input id="strip-date" type="date"></label>
+      <button id="strip-save" class="primary" disabled>Save PNG</button>
+    </div>
+    <p id="strip-msg" class="note"></p>
+  </div>
+</dialog>
+
+<script src="catalog.js"></script>
+<script>
+(() => {
+  const C = window.CATALOG
+  const $ = id => document.getElementById(id)
+  const el = (parent, tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; parent?.append(e); return e }
+  const person = id => C.people[id] || { name: id, ring: '#999' }
+  const typeOf = s => s.enabled === false ? 'candidate' : s.kind === 'seasonal' ? 'seasonal' : 'daily'
+  const TYPE_LABEL = { daily: 'Daily · 日替わり', seasonal: 'Seasonal · 期間限定', candidate: 'Candidate · 候補（輪替しない）' }
+  const when = s => (s.windows || []).map(w => w.from === w.to ? w.from : w.from + ' → ' + w.to).join(', ')
+  const cards = []
+
+  for (const col of C.collections) {
+    const sec = el($('sections'), 'section'); sec.dataset.col = col.id
+    el(sec, 'h2', col.title)
+    const grid = el(sec, 'div', '', 'grid')
+    for (const s of col.sets) {
+      const card = el(grid, 'article', '', 'set')
+      el(card, 'small', TYPE_LABEL[typeOf(s)] + (when(s) ? ' · ' + when(s) : ''), 'tag')
+      el(card, 'h3', s.label)
+      if (col.layout === 'sheet4x2') {
+        const pair = el(card, 'div', '', 'pair')
+        col.rows.forEach((pid, r) => {
+          const box = el(pair, 'div')
+          const p = el(box, 'div', '', 'portrait')
+          p.setAttribute('role', 'img'); p.setAttribute('aria-label', person(pid).name + ' ' + s.label)
+          p.style.backgroundImage = `url("${s.file}")`
+          p.style.setProperty('--y', r ? '100%' : '0%'); p.style.setProperty('--rim', person(pid).ring); p.style.setProperty('--delay', (r * 1.3) + 's')
+          el(box, 'div', person(pid).name, 'caption')
+        })
+      } else {
+        const ph = el(card, 'div', '', 'qphoto'); ph.style.backgroundImage = `url("${s.file}")`
+        ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', person(col.person).name + ' ' + s.label)
+        const row = el(card, 'div', '', 'row')
+        col.frames.forEach((f, i) => { const b = el(row, 'button', f); b.onclick = () => ph.style.backgroundPosition = (i * 50) + '% 0%' })
+      }
+      if (s.story) el(card, 'p', s.story, 'story')
+      for (const u of (s.sources || []).filter(u => /^https:\/\//.test(u)).slice(0, 2)) {
+        const a = el(el(card, 'p', '', 'story'), 'a', 'Source ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'
+      }
+      cards.push({ card, col: col.id, sec, text: (s.label + ' ' + s.id + ' ' + (s.story || '')).toLowerCase(), type: typeOf(s) })
+    }
+  }
+
+  if (C.moods) {
+    $('moods-section').hidden = false
+    $('moods-title').textContent = person(C.moods.person).name + ' · moods'
+    C.moods.names.forEach((n, i) => {
+      const m = el($('moods'), 'div', '', 'mood'); m.style.backgroundImage = `url("${C.moods.file}")`
+      m.style.backgroundPosition = (i * 100 / 3) + '% 0%'; m.title = (C.moods.labels || C.moods.names)[i]
+      m.onmouseenter = () => m.style.backgroundPosition = (i * 100 / 3) + '% 100%'
+      m.onmouseleave = () => m.style.backgroundPosition = (i * 100 / 3) + '% 0%'
+    })
+    C.moods.names.forEach((n, i) => el($('moods'), 'div', (C.moods.labels || C.moods.names)[i], 'caption'))
+  }
+
+  let selected = ''
+  function show() {
+    const term = $('search').value.trim().toLowerCase(), kind = $('kind').value
+    let n = 0
+    for (const c of cards) { c.card.hidden = !((!selected || selected === c.col) && c.text.includes(term) && (!kind || kind === c.type)); if (!c.card.hidden) n++ }
+    for (const sec of $('sections').children) sec.hidden = ![...sec.querySelectorAll('.set')].some(x => !x.hidden)
+    $('empty').hidden = n > 0
+  }
+  const tabs = [['', 'All', cards.length], ...C.collections.map(c => [c.id, c.title, c.sets.length])]
+  for (const [id, title, n] of tabs) {
+    const b = el($('collections'), 'button', title + ' · ' + n); b.setAttribute('aria-pressed', String(!id))
+    b.onclick = () => { selected = id; for (const x of $('collections').children) x.setAttribute('aria-pressed', String(x === b)); show() }
+  }
+  $('inventory').textContent = cards.length + ' looks in ' + C.collections.length + ' collections · edit catalog.js to add more (see prompts/add-an-outfit.md)'
+  $('search').oninput = show; $('kind').onchange = show; show()
+
+  // ---------- fitting mirror ----------
+  const duos = []
+  const fine = C.collections.filter(c => c.layout === 'sheet4x2')
+  for (const c of fine) duos.push({ label: c.title, left: { col: c, row: 0, pid: c.rows[0] }, right: { col: c, row: 1, pid: c.rows[1] } })
+  const q = C.collections.filter(c => c.layout === 'strip3')
+  if (q.length >= 2) duos.push({ label: q.map(c => person(c.person).name).join(' + ') + ' · Q', left: { col: q[0], pid: q[0].person }, right: { col: q[1], pid: q[1].person } })
+  $('duo').replaceChildren(...duos.map((d, i) => new Option(d.label, i)))
+  const fill = (sel, col) => sel.replaceChildren(...col.sets.map((s, i) => new Option(s.label, i)))
+  function poses(d) {
+    const p = d.left.col.frames.map((f, i) => ({ label: f, frame: i }))
+    if (d.left.col.layout === 'strip3' && C.moods && C.moods.person === d.left.pid)
+      C.moods.names.forEach((n, i) => p.push({ label: person(d.left.pid).name + ' · ' + (C.moods.labels || C.moods.names)[i], mood: i }))
+    return p
+  }
+  function paint(side, d, pose) {
+    const s = d[side].col.sets[Number($(side + '-look').value)] || d[side].col.sets[0]
+    const ph = $(side + '-photo')
+    ph.style.setProperty('--rim', person(d[side].pid).ring)
+    if (pose.mood !== undefined) {
+      if (side === 'left') { ph.style.backgroundImage = `url("${C.moods.file}")`; ph.style.backgroundSize = '400% 200%'; ph.style.backgroundPosition = (pose.mood * 100 / 3) + '% 0%'; ph.setAttribute('aria-label', person(d.left.pid).name + ' ' + pose.label); return }
+      pose = { frame: 0 }
+    }
+    ph.style.backgroundImage = `url("${s.file}")`
+    if (d[side].col.layout === 'sheet4x2') { ph.style.backgroundSize = '400% 200%'; ph.style.backgroundPosition = (pose.frame * 100 / 3) + '% ' + (d[side].row ? '100%' : '0%') }
+    else { const f = Math.min(pose.frame, 2); ph.style.backgroundSize = '300% 100%'; ph.style.backgroundPosition = (f * 50) + '% 0%' }
+    ph.setAttribute('aria-label', person(d[side].pid).name + ' ' + s.label)
+  }
+  function renderMirror() {
+    const d = duos[Number($('duo').value)]; if (!d) return
+    const p = poses(d)[Number($('pose').value)] || { frame: 0 }
+    paint('left', d, p); paint('right', d, p)
+  }
+  function resetMirror() {
+    const d = duos[Number($('duo').value)]; if (!d) return
+    $('left-name').textContent = person(d.left.pid).name; $('right-name').textContent = person(d.right.pid).name
+    fill($('left-look'), d.left.col); fill($('right-look'), d.right.col)
+    $('pose').replaceChildren(...poses(d).map((p, i) => new Option(p.label, i)))
+    renderMirror()
+  }
+  $('duo').onchange = resetMirror
+  for (const id of ['left-look', 'right-look', 'pose']) $(id).onchange = renderMirror
+  if (duos.length) resetMirror()
+
+  // ---------- photo booth ----------
+  const canvas = $('strip'), art = new Image(), note = $('strip-note'), date = $('strip-date')
+  date.value = new Date().toISOString().slice(0, 10)
+  note.value = C.photoBooth?.caption || ''
+  function draw() {
+    if (!art.naturalWidth) return
+    const m = 32, w = art.naturalWidth
+    canvas.width = w + 2 * m; canvas.height = art.naturalHeight + 160
+    const c = canvas.getContext('2d')
+    c.fillStyle = '#fff1dc'; c.fillRect(0, 0, canvas.width, canvas.height)
+    c.drawImage(art, m, m)
+    c.fillStyle = '#533438'; c.textAlign = 'center'
+    c.font = '36px system-ui,"Hiragino Sans","Microsoft JhengHei",sans-serif'
+    c.fillText(note.value, canvas.width / 2, art.naturalHeight + 86, w - 24)
+    c.fillStyle = '#785953'; c.font = '22px sans-serif'
+    c.fillText(date.value, canvas.width / 2, art.naturalHeight + 127)
+    $('strip-save').disabled = false
+  }
+  art.onload = draw; note.oninput = draw; date.oninput = draw
+  $('strip-save').onclick = () => {
+    try {
+      canvas.toBlob(blob => {
+        if (!blob) return
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'photo-booth-' + (date.value || 'memory') + '.png'; a.click()
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+      }, 'image/png')
+    } catch (e) {
+      // Browsers treat file:// pictures as another origin, so a canvas that drew one cannot be exported.
+      $('strip-msg').textContent = 'Saving is blocked when the page is opened as a file. To save, run "python -m http.server" in the chat-skin-kit folder and open http://localhost:8000/wardrobe-room/ (or just take a screenshot).'
+    }
+  }
+
+  for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => {
+    const mirror = b.dataset.open === 'mirror'
+    $('studio-title').textContent = b.textContent
+    $('mirror-panel').hidden = !mirror; $('booth-panel').hidden = mirror
+    if (!mirror && !art.src && C.photoBooth) art.src = C.photoBooth.file
+    $('studio').showModal()
+  }
+  $('studio-close').onclick = () => $('studio').close()
+})()
+</script>
+</body>
+</html>

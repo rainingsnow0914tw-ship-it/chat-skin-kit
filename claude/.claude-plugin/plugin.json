@@ -1,0 +1,11 @@
+{
+  "name": "chat-skin-kit",
+  "version": "1.0.0",
+  "description": "Chat skin for the Claude desktop app: you on the right in a colored bubble, the AI on the left with a blinking avatar, name tags, a daily wardrobe, mood faces and a golden usage pocket watch.",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "Chloe & Abao"
+  },
+  "icon": "./.claude-plugin/icon.png"
+}

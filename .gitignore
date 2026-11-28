@@ -1,0 +1,9 @@
+# runtime / local
+codex/mood.json
+codex/*.tmp
+__pycache__/
+node_modules/
+.history/
+*.bak*
+.claude-plugin/types/
+claude/.claude-plugin/types/

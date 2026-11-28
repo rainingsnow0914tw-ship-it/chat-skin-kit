@@ -1,0 +1,47 @@
+/* chat-skin-kit for Codex: base look. Colors/names/sizes come from config.json (wardrobe.mjs fills the double-brace slots).
+   Selectors are the Codex app's own message attributes, verified on the Windows app in 2026-11; an app update may rename them. */
+
+:root { --kit-user-ink: {{user.text}}; --kit-user-accent: {{user.accent}}; --kit-ai-ink: {{ai.text}}; --kit-ai-accent: {{ai.accent}}; }
+
+/* You: light bubble, white text */
+[data-user-message-bubble="true"] {
+  color: var(--kit-user-ink) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 18px 18px 4px 18px !important;
+}
+[data-user-message-bubble="true"] [data-markdown-text-tone="user-message"],
+[data-user-message-bubble="true"] * { color: var(--kit-user-ink) !important; }
+
+/* AI: tinted text, accent line on the left, comfortable reading width */
+div:has(> [data-conversation-role="assistant"]) {
+  color: var(--kit-ai-ink) !important;
+  border-left: 3px solid var(--kit-ai-accent);
+  padding-left: 14px;
+  margin-top: 6px;
+  max-width: 46rem;
+}
+div:has(> [data-conversation-role="assistant"]) [data-markdown-text-style="assistant-message"],
+div:has(> [data-conversation-role="assistant"]) [data-markdown-text-style="assistant-message"] *:not(pre):not(pre *):not(code) { color: var(--kit-ai-ink) !important; }
+
+[data-turn-key] { padding-block: 6px; }
+
+/* Round portraits drawn with ::before above each message.
+   The sprite sheet is set as the PARENT's background-image and the ::before inherits it:
+   putting a large data: URL inside a CSS custom property left only the background color (verified failure). */
+div:has(> [data-user-message-bubble="true"])::before,
+div:has(> [data-conversation-role="assistant"])::before {
+  display: block; width: {{avatarSize}}px; height: {{avatarSize}}px; flex-shrink: 0; border-radius: 50%;
+  margin-top: 6px; margin-bottom: 9px; background-image: inherit; background-size: 400% 200%; background-repeat: no-repeat;
+  background-color: #b49275; transform-origin: 50% 70%;
+  white-space: nowrap; line-height: {{avatarSize}}px; font-size: 14px; font-weight: 500; overflow: visible;
+}
+div:has(> [data-conversation-role="assistant"])::before { content: "{{ai.label}}"; color: var(--kit-ai-accent); text-indent: calc({{avatarSize}}px + 14px); box-shadow: 0 0 0 3px {{ai.ring}}; }
+div:has(> [data-user-message-bubble="true"])::before { content: "{{user.label}}"; color: var(--kit-user-accent); text-indent: calc(-1 * {{avatarSize}}px - 15px); margin-left: auto; box-shadow: 0 0 0 3px {{user.ring}}; }
+div:has(> [data-conversation-role="assistant"])::after, div:has(> [data-user-message-bubble="true"])::after { display: none; }
+
+@keyframes kit-avatar-nod { 0%,100% { transform: translateY(0) rotate(0) } 45% { transform: translateY(2px) rotate(-1deg) } }
+@keyframes kit-avatar-tilt { 0%,100% { transform: rotate(0) } 50% { transform: rotate(-3deg) translateY(-1px) } }
+@media (prefers-reduced-motion: reduce) {
+  div:has(> [data-user-message-bubble="true"])::before, div:has(> [data-conversation-role="assistant"])::before { animation: none !important; }
+}
